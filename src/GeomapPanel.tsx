@@ -143,6 +143,8 @@ export class GeomapPanel extends Component<Props, State> {
 
   public mapControlEventBus = new EventBusSrv();
 
+  private selectedFeatureData: ScopedVars[] = [];
+
   constructor(props: Props/*, state: State*/) {
     super(props);
     // this.state = {};
@@ -187,6 +189,12 @@ export class GeomapPanel extends Component<Props, State> {
         // eslint-disable-next-line
         if ((event as any).panelOrigin != this) { // check for reference equality (https://javascript.info/object-copy#comparison-by-reference)
           return;
+        }
+
+        // Check if the shift key is pressed
+        if ((event as any).mapBrowserEvent.originalEvent.shiftKey === false) {
+          // If pressed clear the current array of selected feature data
+          this.selectedFeatureData = [];
         }
 
         let dataFrame: DataFrame = event.payload.data!;
@@ -235,6 +243,9 @@ export class GeomapPanel extends Component<Props, State> {
           },
           text: 'Data',
         };
+
+        // Add scoped vars (i.e. selected feature data) to array
+        this.selectedFeatureData.push(scopedVars);
 
         let urlString: string | undefined = undefined;
         try {
@@ -497,9 +508,8 @@ export class GeomapPanel extends Component<Props, State> {
     this.pointerMoveListener(evt);
 
     // Push data select event
-    this.props.eventBus.publish({ ...this.hoverEvent, panelOrigin: this, type: "data-select" });
+    this.props.eventBus.publish({ ...this.hoverEvent, mapBrowserEvent: evt, panelOrigin: this, type: "data-select" });
   }
-
 
   pointerMoveListener = (evt: MapBrowserEvent) => {
     if (!this.map || !this.pointerMoveListenerEnabled) {
