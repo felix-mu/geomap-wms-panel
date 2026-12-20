@@ -17,6 +17,7 @@ import { isArray, isEqual } from 'lodash';
 // import WKT from 'ol/format/WKT.js';
 // import Polygon from 'ol/geom/Polygon.js';
 // import { /*locationService,*/ getTemplateSrv } from '@grafana/runtime';
+import { getTemplateSrv } from '@grafana/runtime';
 
 import {
   PanelData,
@@ -192,6 +193,7 @@ export class GeomapPanel extends Component<Props, State> {
         }
 
         // Check if the shift key is pressed
+        console.log(getTemplateSrv().getVariables());
         if ((event as any).mapBrowserEvent.originalEvent.shiftKey === false) {
           // If pressed clear the current array of selected feature data
           this.selectedFeatureData = [];
