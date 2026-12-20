@@ -16,8 +16,6 @@ import { isArray, isEqual } from 'lodash';
 
 // import WKT from 'ol/format/WKT.js';
 // import Polygon from 'ol/geom/Polygon.js';
-// import { /*locationService,*/ getTemplateSrv } from '@grafana/runtime';
-import { getTemplateSrv } from '@grafana/runtime';
 
 import {
   PanelData,
@@ -36,7 +34,7 @@ import {
   // getFieldDisplayValues,
   // GrafanaTheme2
 } from '@grafana/data';
-import { /*getTemplateSrv,*/ config,/*, RefreshEvent, TimeRangeUpdatedEvent*/ 
+import { getTemplateSrv, config,/*, RefreshEvent, TimeRangeUpdatedEvent*/ 
 /*RefreshEvent,*/ locationService,
 RefreshEvent} from '@grafana/runtime';
 
@@ -71,6 +69,7 @@ import { CustomZoom } from 'mapcontrols/CustomZoom';
 import { CLASS_CONTROL } from 'ol/css';
 import { mapControlStyles } from 'mapcontrols/mapControlStyles';
 import { GeolocationControl } from 'mapcontrols/GeolocationControl';
+import { MultiSelectDataLinkBuilder } from 'utils/DataLinkBuilder';
 // import LayerGroup from 'ol/layer/Group';
 
 export interface MapLayerState {
@@ -144,7 +143,7 @@ export class GeomapPanel extends Component<Props, State> {
 
   public mapControlEventBus = new EventBusSrv();
 
-  private selectedFeatureData: ScopedVars[] = [];
+  // private selectedFeatureData: ScopedVars[] = [];
 
   constructor(props: Props/*, state: State*/) {
     super(props);
@@ -190,13 +189,6 @@ export class GeomapPanel extends Component<Props, State> {
         // eslint-disable-next-line
         if ((event as any).panelOrigin != this) { // check for reference equality (https://javascript.info/object-copy#comparison-by-reference)
           return;
-        }
-
-        // Check if the shift key is pressed
-        console.log(getTemplateSrv().getVariables());
-        if ((event as any).mapBrowserEvent.originalEvent.shiftKey === false) {
-          // If pressed clear the current array of selected feature data
-          this.selectedFeatureData = [];
         }
 
         let dataFrame: DataFrame = event.payload.data!;
@@ -246,8 +238,13 @@ export class GeomapPanel extends Component<Props, State> {
           text: 'Data',
         };
 
-        // Add scoped vars (i.e. selected feature data) to array
-        this.selectedFeatureData.push(scopedVars);
+        // Check if the shift key is pressed
+        const shiftKeyIsPressed = (event as any).mapBrowserEvent.originalEvent.shiftKey === true;
+
+        // Get template variables
+        const templateVariables = getTemplateSrv().getVariables();
+
+        const dataLinkBuilder = new MultiSelectDataLinkBuilder(templateVariables);
 
         let urlString: string | undefined = undefined;
         try {
@@ -255,7 +252,8 @@ export class GeomapPanel extends Component<Props, State> {
 
           // Interpolate url
           urlString = this.props.replaceVariables(this.props.fieldConfig.defaults.links![0].url, // dataFrame.fields[0].config.links![0].url
-            scopedVars);
+            scopedVars
+          );
           // console.log(urlString);
         } catch (error) {
           // console.log("Might have no links defined.");
@@ -266,17 +264,22 @@ export class GeomapPanel extends Component<Props, State> {
         try {
           let url: any = {};
 
+          // Ensure a valid URL object
           try {
             url = new URL(urlString);
           } catch (error) {
             url = new URL(urlString, location.origin);
           }
 
-          let updateVars: Record<string, string>  = {};
-
-          for (const [key, value] of url.searchParams) {
-            updateVars[key] = value;
+          // Update (in case of shift key is pressed) or replace current search parameters of current location URL
+          if (shiftKeyIsPressed) {
+            url = dataLinkBuilder.buildDataLinkURL(url);
           }
+
+          // let updateVars: Record<string, string>  = {};
+          // for (const [key, value] of url.searchParams) {
+          //   updateVars[key] = value;
+          // }
 
           const localhostAliases = [
             "localhost",
@@ -289,7 +292,8 @@ export class GeomapPanel extends Component<Props, State> {
               this.props.fieldConfig.defaults.links![0].targetBlank === false)) {
             if(location.pathname === url.pathname) {
               // Update url with query parameters
-              locationService.partial({ ...updateVars }, true);
+              // locationService.partial({ ...updateVars }, true);
+              locationService.replace(url.pathname + url.search);
             } else {
               locationService.push(url.pathname + url.search);
             }

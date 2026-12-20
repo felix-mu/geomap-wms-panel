@@ -1,5 +1,5 @@
 import { TypedVariableModel } from "@grafana/data";
-import { dataLinkVariableIsMulti, extractDashboardVariablesFromURL } from "./dataLinks";
+import { dataLinkVariableIsMulti, extractDashboardVariablesFromURL } from "./DataLinkBuilder";
 
 describe("dataLinks.extractDashboardVariablesFromURL", () => {
     test("URL without dashboard variables returns empty array", () => {
