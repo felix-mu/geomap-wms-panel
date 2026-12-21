@@ -1,31 +1,31 @@
 import { TypedVariableModel, VariableWithMultiSupport } from "@grafana/data";
 
-const SEARCH_PARAM_REGEX = /(?<=var-)\w+(?=\=)/gm;
+export class MultiSelectDataLinkBuilder {
+    static SEARCH_PARAM_REGEX = /(?<=var-)\w+(?=\=)/gm;
 
-export function extractDashboardVariablesFromURL(url: string): string[] {
-    const searchParams: string = url.substring(url.indexOf("?") === -1 ? 0 : url.indexOf("?") + 1);
-    const dashboardVars: string[] = searchParams.match(SEARCH_PARAM_REGEX) ?? [];
+    static extractDashboardVariablesFromURL(url: string): string[] {
+        const searchParams: string = url.substring(url.indexOf("?") === -1 ? 0 : url.indexOf("?") + 1);
+        const dashboardVars: string[] = searchParams.match(MultiSelectDataLinkBuilder.SEARCH_PARAM_REGEX) ?? [];
 
-    return dashboardVars;
-}
-
-
-export function dataLinkVariableIsMulti(variableName: string, variables: TypedVariableModel[]): boolean {
-    // Extract variables from data link url
-    for (let variable of variables) {
-        if (variableName === variable.name) {
-            if ((variable as VariableWithMultiSupport)?.multi === true) {
-                return true;
-            } else {
-                return false;
-            }
-        }
+        return dashboardVars;
     }
 
-    return false;
-}
 
-export class MultiSelectDataLinkBuilder {
+    static dataLinkVariableIsMulti(variableName: string, variables: TypedVariableModel[]): boolean {
+        // Extract variables from data link url
+        for (let variable of variables) {
+            if (variableName === variable.name) {
+                if ((variable as VariableWithMultiSupport)?.multi === true) {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+        }
+
+        return false;
+    }
+
     protected variables: TypedVariableModel[];
 
     constructor(variables: TypedVariableModel[]){
@@ -42,7 +42,7 @@ export class MultiSelectDataLinkBuilder {
                 continue;
             }
 
-            if (dataLinkVariableIsMulti(variable.name, this.variables) === true) {
+            if (MultiSelectDataLinkBuilder.dataLinkVariableIsMulti(variable.name, this.variables) === true) {
                 let searchParameter = "";
                 (variable as VariableWithMultiSupport).options.forEach((el) => {
                     if (el.selected) {
