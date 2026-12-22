@@ -105,7 +105,7 @@
     "proj4": "^2.20.4",
     "react-highlight-words": "^0.21.0",
     "react-use": "^17.6.0",
-    "semver": "7.7.4",
+    "semver": "7.8.6",
     "tinycolor2": "^1.4.2",
     "tslib": "2.8.1",
     "uuid": "^14.0.0"
@@ -120,7 +120,7 @@
     "flatted": "3.4.2",
     "handlebars": "4.7.9",
     "ws": "8.21.0",
-    "websocket-driver": "0.7.5",
+    "websocket-driver": "0.8.3",
     "fast-uri": "4.1.4",
     "js-yaml": "4.3.2",
     "nanoid": "3.3.18"
