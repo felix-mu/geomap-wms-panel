@@ -16,7 +16,6 @@ import { isArray, isEqual } from 'lodash';
 
 // import WKT from 'ol/format/WKT.js';
 // import Polygon from 'ol/geom/Polygon.js';
-// import { /*locationService,*/ getTemplateSrv } from '@grafana/runtime';
 
 import {
   PanelData,
@@ -35,7 +34,7 @@ import {
   // getFieldDisplayValues,
   // GrafanaTheme2
 } from '@grafana/data';
-import { /*getTemplateSrv,*/ config,/*, RefreshEvent, TimeRangeUpdatedEvent*/ 
+import { getTemplateSrv, config,/*, RefreshEvent, TimeRangeUpdatedEvent*/ 
 /*RefreshEvent,*/ locationService,
 RefreshEvent} from '@grafana/runtime';
 
@@ -70,6 +69,7 @@ import { CustomZoom } from 'mapcontrols/CustomZoom';
 import { CLASS_CONTROL } from 'ol/css';
 import { mapControlStyles } from 'mapcontrols/mapControlStyles';
 import { GeolocationControl } from 'mapcontrols/GeolocationControl';
+import { MultiSelectDataLinkBuilder } from 'utils/DataLinkBuilder';
 // import LayerGroup from 'ol/layer/Group';
 
 export interface MapLayerState {
@@ -142,6 +142,8 @@ export class GeomapPanel extends Component<Props, State> {
   private tooltipFixed = false;
 
   public mapControlEventBus = new EventBusSrv();
+
+  // private selectedFeatureData: ScopedVars[] = [];
 
   constructor(props: Props/*, state: State*/) {
     super(props);
@@ -236,13 +238,22 @@ export class GeomapPanel extends Component<Props, State> {
           text: 'Data',
         };
 
+        // Check if the shift key is pressed
+        const shiftKeyIsPressed = (event as any).mapBrowserEvent.originalEvent.shiftKey === true;
+
+        // Get template variables
+        const templateVariables = getTemplateSrv().getVariables();
+
+        const dataLinkBuilder = new MultiSelectDataLinkBuilder(templateVariables);
+
         let urlString: string | undefined = undefined;
         try {
           // console.warn("Currently only one link (the 1st one) is processed.");
 
           // Interpolate url
           urlString = this.props.replaceVariables(this.props.fieldConfig.defaults.links![0].url, // dataFrame.fields[0].config.links![0].url
-            scopedVars);
+            scopedVars
+          );
           // console.log(urlString);
         } catch (error) {
           // console.log("Might have no links defined.");
@@ -253,17 +264,22 @@ export class GeomapPanel extends Component<Props, State> {
         try {
           let url: any = {};
 
+          // Ensure a valid URL object
           try {
             url = new URL(urlString);
           } catch (error) {
             url = new URL(urlString, location.origin);
           }
 
-          let updateVars: Record<string, string>  = {};
-
-          for (const [key, value] of url.searchParams) {
-            updateVars[key] = value;
+          // Update (in case of shift key is pressed) or replace current search parameters of current location URL
+          if (shiftKeyIsPressed) {
+            url = dataLinkBuilder.buildDataLinkURL(url);
           }
+
+          // let updateVars: Record<string, string>  = {};
+          // for (const [key, value] of url.searchParams) {
+          //   updateVars[key] = value;
+          // }
 
           const localhostAliases = [
             "localhost",
@@ -276,7 +292,8 @@ export class GeomapPanel extends Component<Props, State> {
               this.props.fieldConfig.defaults.links![0].targetBlank === false)) {
             if(location.pathname === url.pathname) {
               // Update url with query parameters
-              locationService.partial({ ...updateVars }, true);
+              // locationService.partial({ ...updateVars }, true);
+              locationService.replace(url.pathname + url.search);
             } else {
               locationService.push(url.pathname + url.search);
             }
@@ -497,9 +514,8 @@ export class GeomapPanel extends Component<Props, State> {
     this.pointerMoveListener(evt);
 
     // Push data select event
-    this.props.eventBus.publish({ ...this.hoverEvent, panelOrigin: this, type: "data-select" });
+    this.props.eventBus.publish({ ...this.hoverEvent, mapBrowserEvent: evt, panelOrigin: this, type: "data-select" });
   }
-
 
   pointerMoveListener = (evt: MapBrowserEvent) => {
     if (!this.map || !this.pointerMoveListenerEnabled) {
