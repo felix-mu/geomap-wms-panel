@@ -124,7 +124,8 @@
     "fast-uri": "4.1.4",
     "js-yaml": "4.3.2",
     "nanoid": "3.3.18",
-    "cross-spawn": "7.1.1"
+    "cross-spawn": "7.1.1",
+    "parse5": "8.1.1"
   },
   "config": {
     "commitizen": {
