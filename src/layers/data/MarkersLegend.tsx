@@ -88,7 +88,7 @@ const getStyles = (theme: GrafanaTheme2) => ({
     line-height: 18px;
     display: flex;
     flex-direction: column;
-    font-size: ${theme.typography.bodySmall.fontSize};
+    font-size: ${theme.typography.sm.fontSize};
 
     i {
       width: 18px;
@@ -105,7 +105,7 @@ const getStyles = (theme: GrafanaTheme2) => ({
     min-width: 200px;
     display: flex;
     justify-content: space-between;
-    font-size: ${theme.typography.bodySmall.fontSize};
+    font-size: ${theme.typography.sm.fontSize};
     padding: ${theme.spacing(0, 0.5)};
   `,
 });

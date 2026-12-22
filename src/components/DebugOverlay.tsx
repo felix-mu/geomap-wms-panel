@@ -47,6 +47,6 @@ const getStyles = (theme: GrafanaTheme2) => ({
     background: ${tinycolor(theme.colors.background.primary).setAlpha(0.7).toString()};
     border-radius: 2px;
     padding: 8px;
-    font-size: ${theme.typography.bodySmall.fontSize};
+    font-size: ${theme.typography.sm.fontSize};
   `,
 });
