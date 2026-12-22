@@ -125,7 +125,8 @@
     "js-yaml": "4.3.2",
     "nanoid": "3.3.18",
     "cross-spawn": "7.1.1",
-    "parse5": "8.1.1"
+    "parse5": "8.1.1",
+    "source-map-js": "1.2.2"
   },
   "config": {
     "commitizen": {
